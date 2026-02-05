@@ -18,4 +18,11 @@ def register():
     if not username or not email or not password:
         return jsonify({'error': 'Username, email, and password required'}), 400
     
-    return jsonify({'validated': True, 'username': username}), 200
+    # Check for existing user
+    if User.query.filter_by(username=username).first():
+        return jsonify({'error': 'Username already exists'}), 409
+    
+    if User.query.filter_by(email=email).first():
+        return jsonify({'error': 'Email already registered'}), 409
+    
+    return jsonify({'ready_to_create': True}), 200
