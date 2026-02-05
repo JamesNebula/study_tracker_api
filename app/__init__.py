@@ -11,6 +11,10 @@ def create_app():
 
     from app.models import User
 
+    # Register blueprints AFTER models are imported
+    from app.routes.auth import auth_bp
+    app.register_blueprint(auth_bp, url_prefix='/api/auth')
+
     @app.route('/health')
     def health():
         return {'status': 'ok'}, 200
