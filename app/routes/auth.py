@@ -25,4 +25,14 @@ def register():
     if User.query.filter_by(email=email).first():
         return jsonify({'error': 'Email already registered'}), 409
     
-    return jsonify({'ready_to_create': True}), 200
+    # Create user
+    user = User(username=username, email=email)
+    user.set_password(password)
+
+    db.session.add(user)
+    db.session.commit()
+    
+    return jsonify({
+        'message': 'User created successfully',
+        'user': user.to_dict()
+    }), 201
