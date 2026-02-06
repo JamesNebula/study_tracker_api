@@ -60,5 +60,9 @@ def login():
     if not user.check_password(password):
         return jsonify({'error': 'Invalid credentials'}), 401
     
-    return jsonify({'password_valid:': True}), 200
+    # return user data
+    return jsonify({
+        'message:': 'Login successful',
+        'user': user.to_dict()
+    }), 200
 
