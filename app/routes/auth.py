@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import create_access_token, create_refresh_token
+from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required, get_jwt_identity
 from app import db
 from app.models import User
 
@@ -63,8 +63,8 @@ def login():
         return jsonify({'error': 'Invalid credentials'}), 401
     
     #Create JWT tokens
-    access_token = create_access_token(identity=user.id)
-    refresh_token = create_refresh_token(identity=user.id)
+    access_token = create_access_token(identity=str(user.id))
+    refresh_token = create_refresh_token(identity=str(user.id))
     
     # return user data
     return jsonify({
@@ -74,3 +74,13 @@ def login():
         'user': user.to_dict()
     }), 200
 
+@auth_bp.route('/protected', methods=['GET'])
+@jwt_required()
+def protected():
+    current_user_id = get_jwt_identity()
+    user = User.query.get(int(current_user_id))
+
+    return jsonify({
+        'message': 'Access granted to protected endpoint',
+        'logged_in_as': user.to_dict() if user else None
+    }), 200
