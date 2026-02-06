@@ -28,7 +28,7 @@ def register():
         return jsonify({'error': 'Email already registered'}), 409
     
     # Create user
-    user = User(username=username, email=email)
+    user = User(username=username, email=email) # type: ignore
     print(f"DEBUG: Before set_password - password_hash = {user.password_hash}")
     user.set_password(password)
     print(f"DEBUG: After set_password - password_hash = {user.password_hash[:30] if user.password_hash else 'None'}")

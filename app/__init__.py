@@ -16,7 +16,9 @@ def create_app():
 
     # Register blueprints AFTER models are imported
     from app.routes.auth import auth_bp
+    from app.routes.tasks import tasks_bp
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
+    app.register_blueprint(tasks_bp, url_prefix='/api/tasks')
 
     @app.route('/health')
     def health():
