@@ -1,6 +1,8 @@
 from flask import Blueprint, request, jsonify
+from flask_jwt_extended import create_access_token, create_refresh_token
 from app import db
 from app.models import User
+
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -27,10 +29,13 @@ def register():
     
     # Create user
     user = User(username=username, email=email)
+    print(f"DEBUG: Before set_password - password_hash = {user.password_hash}")
     user.set_password(password)
+    print(f"DEBUG: After set_password - password_hash = {user.password_hash[:30] if user.password_hash else 'None'}")
 
     db.session.add(user)
     db.session.commit()
+    print(f"DEBUG: After commit - password_hash = {user.password_hash[:30] if user.password_hash else 'None'}")
     
     return jsonify({
         'message': 'User created successfully',
@@ -52,17 +57,20 @@ def login():
     
     # look up user
     user = User.query.filter_by(username=username).first()
-
-    if not user:
-        return jsonify({'error': 'Invalid credentials'}), 401
     
     #verify password
-    if not user.check_password(password):
+    if not user or not user.check_password(password):
         return jsonify({'error': 'Invalid credentials'}), 401
+    
+    #Create JWT tokens
+    access_token = create_access_token(identity=user.id)
+    refresh_token = create_refresh_token(identity=user.id)
     
     # return user data
     return jsonify({
-        'message:': 'Login successful',
+        'message': 'Login successful',
+        'access_token': access_token,
+        'refresh_token': refresh_token,
         'user': user.to_dict()
     }), 200
 
