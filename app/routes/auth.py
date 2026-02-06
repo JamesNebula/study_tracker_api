@@ -54,7 +54,11 @@ def login():
     user = User.query.filter_by(username=username).first()
 
     if not user:
-        return jsonify({'error': 'User not found'}), 404
+        return jsonify({'error': 'Invalid credentials'}), 401
     
-    return jsonify({'user_found:': True, 'username': user.username}), 200
+    #verify password
+    if not user.check_password(password):
+        return jsonify({'error': 'Invalid credentials'}), 401
+    
+    return jsonify({'password_valid:': True}), 200
 
