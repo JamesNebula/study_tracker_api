@@ -40,5 +40,21 @@ def register():
 @auth_bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
-    return jsonify({'received:': data}), 200
+
+    if not data:
+        return jsonify({'error': 'No JSON data provided'}), 400
+    
+    username = data.get('username')
+    password = data.get('password')
+
+    if not username or not password:
+        return jsonify({'error': 'Username and password required'}), 400
+    
+    # look up user
+    user = User.query.filter_by(username=username).first()
+
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    
+    return jsonify({'user_found:': True, 'username': user.username}), 200
 
