@@ -39,3 +39,26 @@ def create_task():
     db.session.commit()
 
     return jsonify(task.to_dict()), 201
+
+@tasks_bp.route('/', methods=['GET'])
+@jwt_required()
+def get_tasks():
+    current_user_id = int(get_jwt_identity())
+    due_date_str = request.args.get('date')
+
+    if not due_date_str:
+        return jsonify({'error': 'Date parameter required (YYYY-MM-DD)'}), 400
+    
+    # parse date
+    try:
+        due_date = date.fromisoformat(due_date_str)
+    except ValueError:
+        return jsonify({'error': 'Invalid date format'}), 400
+    
+    # Query tasks for this user + date
+    tasks = Task.query.filter_by(
+        user_id=current_user_id,
+        due_date=due_date
+    ).order_by(Task.created_at.desc()).all()
+
+    return jsonify([task.to_dict() for task in tasks]), 200
