@@ -62,3 +62,26 @@ def get_tasks():
     ).order_by(Task.created_at.desc()).all()
 
     return jsonify([task.to_dict() for task in tasks]), 200
+
+@tasks_bp.route('/<int:task_id>/complete', methods=['PATCH'])
+@jwt_required()
+def toggle_complete(task_id):
+    current_user_id = int(get_jwt_identity())
+
+    task = Task.query.filter_by(id=task_id, user_id=current_user_id).first()
+    if not task:
+        return jsonify({'error': 'Task not found'}), 404
+    
+    #Toggle completion
+    task.completed = not task.completed
+
+    # set/Unset completed_at timestamp
+    from datetime import datetime, timezone
+    if task.completed:
+        task.completed_at = datetime.now(timezone.utc)
+    else:
+        task.completed_at = None
+
+    db.session.commit()
+
+    return jsonify(task.to_dict()), 200
