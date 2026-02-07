@@ -53,3 +53,29 @@ def create_journal_entry():
     db.session.commit()
 
     return jsonify(entry.to_dict()), 201
+
+@journal_bp.route('/', methods=['GET'])
+@jwt_required()
+def get_journal_entry():
+    current_user_id = int(get_jwt_identity())
+    date_str = request.args.get('date')
+    
+    if not date_str:
+        return jsonify({'error': 'Date parameter required (YYYY-MM-DD)'}), 400
+    
+    # Parse date
+    try:
+        entry_date = date.fromisoformat(date_str)
+    except ValueError:
+        return jsonify({'error': 'Invalid date format'}), 400
+    
+    # Query entry
+    entry = JournalEntry.query.filter_by(
+        user_id=current_user_id,
+        date=entry_date
+    ).first()
+    
+    if not entry:
+        return jsonify({'error': 'No journal entry found for this date'}), 404
+    
+    return jsonify(entry.to_dict()), 200
