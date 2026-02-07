@@ -2,7 +2,7 @@
 from werkzeug.security import generate_password_hash, check_password_hash
 
 class FakeUser:
-    """Minimal test class to isolate password methods"""
+    """Minimal test class to isolate password methods."""
     password_hash = None
     
     def set_password(self, password):
