@@ -48,4 +48,24 @@ class Task(db.Model):
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
     
-    
+class JournalEntry(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    date = db.Column(db.Date, nullable=False, default=lambda: datetime.now(timezone.utc).date())
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    # Unique constraint
+    __table_args__ = (db.UniqueConstraint('user_id', 'date', name='_user_date_uc'),)
+
+    # relationship
+    user = db.relationship('User', backref=db.backref('journal_entries', lazy=True, cascade='all, delete-orphan'))
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'content': self.content,
+            'date': self.date.isoformat(),
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
