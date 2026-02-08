@@ -44,6 +44,25 @@ python run.py
 
 ### The API will be available at http://localhost:5000
 
+## API Endpoints
+
+### Authentication
+POST /api/auth/register - Register new user
+POST /api/auth/login - Login and get JWT tokens
+GET /api/auth/protected - Test protected endpoint (requires token)
+
+### Tasks
+POST /api/tasks/ - Create new task (requires token)
+GET /api/tasks/?date=YYYY-MM-DD - Get tasks by due date (requires token)
+PATCH /api/tasks/<id>/complete - Toggle task completion (requires token)
+
+### Journal
+POST /api/journal/ - Create journal entry (requires token)
+GET /api/journal/?date=YYYY-MM-DD - Get journal entry by date (requires token)
+
+### Progress 
+GET /api/progress/monthly?month=YYYY-MM - Get monthly stats (requires token)
+
 ## Example Usage
 
 ### Register a User
@@ -59,3 +78,25 @@ curl -X POST http://localhost:5000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"alice","password":"secure123"}'
 ```
+
+### Create a Task (with token)
+```bash
+curl -X POST http://localhost:5000/api/tasks/ \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Study Flask APIs","description":"Build RESTful endpoints","due_date":"2026-02-08"}'
+```
+
+### Get monthly progress (with token)
+```bash
+curl "http://localhost:5000/api/progress/monthly?month=2026-02" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+## Tools
+Backend Framework: Flask 3.0
+Database: SQLite (development), PostgreSQL-ready
+Authentication: JWT (Flask-JWT-Extended)
+Password Security: Werkzeug (scrypt hashing)
+API Design: RESTful with JSON responses
+Testing: macOS-compatible integration tests
