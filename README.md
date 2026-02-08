@@ -102,6 +102,7 @@ curl "http://localhost:5000/api/progress/monthly?month=2026-02" \
 - **Testing:** macOS-compatible integration tests
 
 ## API Architecture
+```bash
 ┌─────────────┐
 │   Client    │
 │  (Browser,  │
@@ -147,3 +148,4 @@ curl "http://localhost:5000/api/progress/monthly?month=2026-02" \
 │  │  journal_entries              │  │
 │  └───────────────────────────────┘  │
 └─────────────────────────────────────┘
+```
