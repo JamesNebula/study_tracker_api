@@ -100,3 +100,50 @@ Authentication: JWT (Flask-JWT-Extended)
 Password Security: Werkzeug (scrypt hashing)
 API Design: RESTful with JSON responses
 Testing: macOS-compatible integration tests
+
+## API Architecture
+┌─────────────┐
+│   Client    │
+│  (Browser,  │
+│   Postman)  │
+└──────┬──────┘
+       │
+       │ HTTP/HTTPS
+       ▼
+┌─────────────────────────────────────┐
+│         Flask Application           │
+├─────────────────────────────────────┤
+│  Authentication Layer (JWT)         │
+│  ┌───────────────────────────────┐  │
+│  │  /api/auth/register           │  │
+│  │  /api/auth/login              │  │
+│  │  /api/auth/protected          │  │
+│  └───────────────────────────────┘  │
+│                                     │
+│  Task Management Layer              │
+│  ┌───────────────────────────────┐  │
+│  │  /api/tasks/ (POST, GET)      │  │
+│  │  /api/tasks/<id>/complete     │  │
+│  └───────────────────────────────┘  │
+│                                     │
+│  Journal Layer                      │
+│  ┌───────────────────────────────┐  │
+│  │  /api/journal/ (POST, GET)    │  │
+│  └───────────────────────────────┘  │
+│                                     │
+│  Progress Layer                     │
+│  ┌───────────────────────────────┐  │
+│  │  /api/progress/monthly (GET)  │  │
+│  └───────────────────────────────┘  │
+└──────────────┬──────────────────────┘
+               │
+               │ SQLAlchemy ORM
+               ▼
+┌─────────────────────────────────────┐
+│         Database (SQLite)           │
+│  ┌───────────────────────────────┐  │
+│  │  users                        │  │
+│  │  tasks                        │  │
+│  │  journal_entries              │  │
+│  └───────────────────────────────┘  │
+└─────────────────────────────────────┘
